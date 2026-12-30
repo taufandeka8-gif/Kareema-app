@@ -45,6 +45,10 @@ main{padding:16px 14px calc(92px + env(safe-area-inset-bottom))}
 .topright{display:none}.layout2,.layout3{grid-template-columns:1fr}
 .stats{grid-template-columns:1fr 1fr;gap:10px}.modulegrid{grid-template-columns:1fr}
 .hero{flex-direction:column;align-items:flex-start;padding:22px 42px 22px 18px}
+.sidebar>*{flex:none}
+.sidebar .navgroup{display:grid;overflow:visible;height:auto;max-height:none;min-height:0;white-space:normal}
+.sidebar .navbtn{flex:none;width:100%}
+.sidebar .navbtn .ico{display:inline-block}
 .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--paper);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;min-height:50px;border-radius:12px}
 .tabbar b{display:block;font-size:18px;font-weight:400}
