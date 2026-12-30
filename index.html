@@ -206,6 +206,21 @@ button{min-height:40px}
 }
 @media print{#knav{display:none!important}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style id="navy">
+:root{--p:#172331;--p2:#101923;--au:#b99a62;--bg:#f7f5f0;--c:#fff;--t:#1d2732;--m:#66707a;--b:#e7e5df;--fh:Manrope,sans-serif;--fb:"DM Sans",sans-serif}
+body.dark{--p:#2b3d52;--p2:#0b1119;--au:#d8c49a;--bg:#101923;--c:#172331;--t:#f1efe9;--m:#a6b0ba;--b:#2c3b4d}
+body{background:var(--bg);font-family:var(--fb)}h1,h2,h3,.logo span{font-family:var(--fh)}
+#sb{background:#101923}#sb input{background:#172331;border-color:#2c3b4d}
+.mi{color:#dfe3e8}.mi:hover,.mi.on{background:#223244;border-left-color:#b99a62}
+#top{background:var(--c)}.hero{background:#172331}.hero:after{background:repeating-linear-gradient(135deg,#b99a62 0 12px,#f7f5f0 12px 24px,#223244 24px 36px,#f7f5f0 36px 48px)}
+.hero h1{color:#d8c49a}
+#lg>div:before{background:repeating-linear-gradient(135deg,#b99a62 0 12px,#f7f5f0 12px 24px,#223244 24px 36px,#f7f5f0 36px 48px)}
+.card{border-radius:18px;box-shadow:0 8px 28px #10192312}
+.tile i,#knav button.on{background:#f1ebdd;color:#172331}
+body.dark .tile i,body.dark #knav button.on{background:#223244;color:#d8c49a}
+#fab{background:#b99a62;color:#101923;box-shadow:0 8px 20px #10192340;text-shadow:none}
+</style>
 </head><body>
 <nav id="sb"><div class="logo"><b>ك</b><span>KAREEMA<small>Barber Ecosystem Playbook</small></span><button id="sbc" class="sbcb" aria-label="Ciutkan menu samping" title="Ciutkan menu" onclick="sbCollapse()">«</button></div>
 <input id="ms" placeholder="🔎 Cari menu…" oninput="fm(this.value)"><div id="menu"></div><div id="sbf"></div></nav>
