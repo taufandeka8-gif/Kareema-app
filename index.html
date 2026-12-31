@@ -407,6 +407,27 @@ body.dark .rich blockquote{background:#252719}
   #sb{background:linear-gradient(155deg,#07120d 0%,#123527 58%,#0b2119 100%)}
 }
 
+
+/* KAREEMA V3 · access and responsive navigation */
+#k3shade{display:none;position:fixed;inset:0;background:rgba(4,18,13,.62);z-index:80;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px}
+#k3shade.show{display:flex}
+.k3panel{width:min(520px,100%);background:linear-gradient(145deg,#fffdf8,#f1eadb);border:1px solid #c6a45a;border-radius:22px;padding:clamp(22px,5vw,38px);box-shadow:0 28px 90px #0005;color:#172d24}
+.k3mark{width:52px;height:52px;border-radius:15px;background:var(--krl) center/cover,#0b4933;border:1px solid #c6a45a;margin-bottom:20px}
+.k3eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#8b7541;font-weight:700}
+.k3panel h1{font:700 clamp(1.7rem,5vw,2.35rem)/1.15 'Plus Jakarta Sans',sans-serif;color:#0b4933;margin:9px 0}
+.k3panel p{color:#68776d;margin:0 0 22px;font-size:.94rem}
+.k3field{width:100%;padding:13px 14px;border:1px solid #d9cfb8;border-radius:11px;background:#fffdf8;color:#172d24;font:inherit;margin:6px 0 14px}
+.k3roles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 18px}
+.k3role{border:1px solid #ded3b9;background:#fffdf8;border-radius:12px;padding:13px 7px;text-align:center;color:#234536;cursor:pointer;font-weight:650}
+.k3role small{display:block;font-weight:400;color:#788477;font-size:.72rem;margin-top:3px}
+.k3role.active{border:1.5px solid #b79750;background:#f3ecd9;box-shadow:inset 0 0 0 1px #b79750}
+.k3enter{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#0b4933,#17634a);color:#f8edcf;font-weight:700;font-size:1rem;cursor:pointer}
+.k3foot{font-size:.75rem!important;margin:15px 0 0!important;text-align:center;color:#899187!important}
+#k3mobileveil{display:none;position:fixed;inset:0;background:#06150f88;z-index:33}
+#k3mobileveil.on{display:block}
+.k3user{font-size:.76rem;color:#816b37;border:1px solid #dfd1ac;background:#f8f1df;border-radius:99px;padding:5px 10px;white-space:nowrap}
+@media(max-width:850px){body.k3navopen #sb{transform:translateX(0)!important;box-shadow:18px 0 50px #0005}#sb{transition:transform .25s ease}#k3mobileveil.on{display:block}.k3roles{gap:6px}.k3role{font-size:.83rem;padding:11px 3px}}
+
 </style></head><body>
 <nav id="sb"><div class="logo"><b>ك</b><span>KAREEMA<small>Barber Ecosystem Playbook</small></span><button id="sbc" class="sbcb" aria-label="Ciutkan menu samping" title="Ciutkan menu" onclick="sbCollapse()">«</button></div>
 <input id="ms" placeholder="🔎 Cari menu…" oninput="fm(this.value)"><div id="menu"></div><div id="sbf"></div></nav>
@@ -777,4 +798,27 @@ render=function(){
 render();
 
 if(location.hash.length>1){const h=decodeURIComponent(location.hash.slice(1)),k=h.split('#')[0];if(['dash','toc','gl','set','search'].includes(k)||k.startsWith('c:')||M[k])go(h)}
+
+
+/* Kareema V3 access layer. This is a local demo gate, not secure authentication. */
+(()=>{
+ const KEY='kareema_v3_session';
+ const roles=[['Admin','Pengelola sistem'],['Operator','Tim operasional'],['Member','Anggota ekosistem']];
+ let chosen='Admin';
+ const shade=document.createElement('div');shade.id='k3shade';shade.innerHTML=`<section class="k3panel" role="dialog" aria-modal="true" aria-labelledby="k3title"><div class="k3mark"></div><div class="k3eyebrow">Kareema Project · Super Platform</div><h1 id="k3title">Satu ekosistem.<br>Sistem yang terhubung.</h1><p>Ruang kerja untuk pembelajaran, operasional, pengembangan SDM, dan pertumbuhan unit barber.</p><label for="k3name" class="k3eyebrow">Nama pengguna</label><input id="k3name" class="k3field" placeholder="Masukkan nama" autocomplete="name"><div class="k3eyebrow">Masuk sebagai</div><div class="k3roles">${roles.map(([r,d])=>`<button type="button" class="k3role ${r==='Admin'?'active':''}" data-role="${r}">${r}<small>${d}</small></button>`).join('')}</div><button class="k3enter" id="k3enter">Masuk ke platform <span aria-hidden="true">→</span></button><p class="k3foot">Akses demo lokal. Belum menggunakan autentikasi server.</p></section>`;
+ document.body.appendChild(shade);
+ const veil=document.createElement('div');veil.id='k3mobileveil';veil.onclick=closeNav;document.body.appendChild(veil);
+ function session(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+ function openLogin(){shade.classList.add('show');document.body.style.overflow='hidden'}
+ function closeLogin(){shade.classList.remove('show');document.body.style.overflow=''}
+ function closeNav(){document.body.classList.remove('k3navopen');$('#sb')?.classList.remove('on');veil.classList.remove('on')}
+ function updateUser(){let h=$('#top');if(!h)return;let old=$('#k3identity');if(old)old.remove();let s=session();if(!s)return;let el=document.createElement('span');el.id='k3identity';el.className='k3user';el.textContent=s.role+' · '+s.name;h.appendChild(el);let out=document.createElement('button');out.id='k3logout';out.type='button';out.textContent='Keluar';out.title='Keluar dari sesi';out.onclick=()=>{localStorage.removeItem(KEY);openLogin()};h.appendChild(out)}
+ shade.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{chosen=b.dataset.role;shade.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('active',x===b))});
+ $('#k3enter',shade).onclick=()=>{const name=$('#k3name',shade).value.trim()||chosen;localStorage.setItem(KEY,JSON.stringify({name,role:chosen,at:Date.now()}));closeLogin();updateUser();};
+ const oldTg=window.tg;window.tg=function(){if(innerWidth<=850){const open=!document.body.classList.contains('k3navopen');document.body.classList.toggle('k3navopen',open);$('#sb').classList.toggle('on',open);veil.classList.toggle('on',open)}else if(oldTg)oldTg()};
+ const oldGo=window.go;window.go=function(v){if(oldGo)oldGo(v);closeNav()};
+ window.addEventListener('resize',()=>{if(innerWidth>850)closeNav()});
+ const s=session();if(s){closeLogin();updateUser()}else openLogin();
+})();
+
 </script></body></html>
