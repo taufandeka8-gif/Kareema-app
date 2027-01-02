@@ -253,8 +253,12 @@ case:[{"judul": "Case 001: Riyadh Barbershop", "masalah": "Hasil cukuran tidak s
 repl:TAH.map(t=>({tahap:t,item:'Checklist '+t,pic:'',target:'',progres:0,status:'Belum Dimulai',catatan:''})),
 levels:['Capster','Senior Capster','Koordinator Barber'],set:{share:0,res:0},notes:'',fs:0,last:'',bm:[],read:{},cn:{},dk:0,tx:{},tiles:[['🕌','Islamic Boarding School'],['💈','Barbershop'],['🧑‍🏫','Trainer'],['🧑‍💼','Coordinator'],['🎓','Capster'],['📋','Standard Operating Procedure'],['🧰','Management Toolkit'],['🏅','Certification System'],['📚','Knowledge Base'],['🌐','Replication Network']]}}
 let S=load(),view='dash',mode='read',F={q:'',tab:''};
-function load(){try{const x=JSON.parse(localStorage.getItem(K)||localStorage.getItem('kareema_playbook_v1'));if(x)return mix(x)}catch(e){}return D()}
-function save(m){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Data GAGAL disimpan, penyimpanan browser penuh atau diblokir. Jangan tutup aplikasi. Buka Settings lalu Export JSON.');return false}if(m)toast(m);return true}
+function load(){let raw=null;try{raw=localStorage.getItem(K)||localStorage.getItem('kareema_playbook_v1');const x=JSON.parse(raw);if(x){let aman=true;if(x.cv!==CV){try{localStorage.setItem(K+'_pra_'+(x.cv||'v1'),raw)}catch(e){aman=false;alert('Salinan sebelum pembaruan gagal dibuat (penyimpanan penuh). Buka Settings lalu Export JSON.')}}const o=mix(x);tandai(o);if(aman){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}return o}}catch(e){}return D()}
+/* tandai bab & istilah yang diubah pengguna agar tidak tertimpa pembaruan buku */
+function tandai(o){const isi=v=>{const{edited,...r}=v;return JSON.stringify(r)},b=new Map(BOOK.chapters.map(c=>[c.id,isi(c)])),g=mkGl();
+(o.chapters||[]).forEach(c=>{if(b.get(c.id)!==isi(c))c.edited=1;else delete c.edited});
+Object.entries(o.gl||{}).forEach(([t,v])=>{if(!g[t]||isi(g[t])!==isi(v))v.edited=1;else delete v.edited})}
+function save(m){try{if(S.cv===CV)tandai(S);localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Data GAGAL disimpan, penyimpanan browser penuh atau diblokir. Jangan tutup aplikasi. Buka Settings lalu Export JSON.');return false}if(m)toast(m);return true}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',1800)}
 function modal(h){$('#m').innerHTML=h;$('#ov').style.display='grid'}function closeM(){$('#ov').style.display='none'}
 const MENU=[['dash','Dashboard','📊'],['c:open','Opening & Introduction','📖'],['c:arch','Master System Architecture','🏛️'],['toc','Table of Contents','🗂️'],['c:sharia','Sharia Foundation','🕌'],['sop','Technical Standard','✂️'],['learn','Learning & Training','🎓'],['people','Human Development','👥'],['ops','Operational System','⚙️'],['qc','Quality Control','✅'],['cust','Customer Management','🤝'],['fin','Financial Management','💰'],['c:biz','Business Model','📈'],['task','Implementation','🚀'],['case','Case Study','🔍'],['repl','Replication System','🌐'],['kpi','Monitoring & Evaluation','🎯'],['set','Settings','🛠️']];
@@ -418,7 +422,9 @@ $('#pbk').innerHTML=`<div class="pbk"><div class="cov"><h1>${esc(BOOK.about[0].t
 ${S.chapters.map(c=>`<div class="pbc"><p class="meta">${esc(c.label)}</p><h2>${esc(c.title)}</h2>${c.lead?`<p class="lead">${inl(c.lead.replace(/^\*+|\*+$/g,''))}</p>`:''}<div class="rich">${rich(c.body)}${c.subs.map(s=>`<h3 style="font-size:1.2rem">${esc(s.t)}</h3>${rich(s.b)}`).join('')}${rich(c.end)}</div></div>`).join('')}
 <div class="pbc"><h2>Glosarium</h2><div class="rich"><div class="rtw"><table><thead><tr><th>Istilah</th><th>Arti</th></tr></thead><tbody>${gl.map(t=>`<tr><td><b>${esc(t)}</b></td><td>${esc(S.gl[t].def)}</td></tr>`).join('')}</tbody></table></div></div></div></div>`;
 document.body.classList.add('printing');setTimeout(()=>{print();document.body.classList.remove('printing')},350)}
-function mix(x){const o=Object.assign(D(),x);if(x.cv!==CV){const d=D();o.chapters=d.chapters;o.gl=d.gl;o.read={};o.bm=[];o.cn={};o.cv=CV}return o}
+function mix(x){const o=Object.assign(D(),x);if(x.cv!==CV){const d=D(),lama=x.chapters||[],simpan=new Map(lama.filter(c=>c.edited||/^x\d+$/.test(c.id)).map(c=>[c.id,c]));
+o.chapters=d.chapters.map(c=>simpan.get(c.id)||c);simpan.forEach((c,id)=>{if(!d.chapters.some(y=>y.id===id))o.chapters.push(c)});
+o.gl=d.gl;Object.entries(x.gl||{}).forEach(([t,v])=>{if(v.edited)o.gl[t]=v});o.cv=CV}return o}
 
 function link(x){let h=esc(x);const k=Object.keys(S.gl).sort((a,b)=>b.length-a.length);if(!k.length)return h;const sig=k.join('|');
 if(link.sig!==sig){link.sig=sig;link.re=new RegExp('(^|[^\\p{L}\\p{N}_])('+k.map(s=>esc(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}_])','giu')}
@@ -654,6 +660,8 @@ render=function(){if(!U)return;if(!see(view))view='dash';links();
  if(view==='recruit'&&can('recruit')&&S.recruit.length)$('#v').insertAdjacentHTML('beforeend',card('Angkat menjadi capster',S.recruit.map((r,i)=>`<button style="margin:4px" onclick="hire(${i})">${esc(r.nama)}</button>`).join('')));
 };
 window.hire=i=>{const r=S.recruit[i];if(S.people.some(p=>p.nama===r.nama))return toast('Sudah terdaftar di SDM');if(!confirm('Daftarkan '+r.nama+' sebagai capster?'))return;S.people.push({nama:r.nama,posisi:'Capster',level:r.level,catatan:'Dari rekrutmen'});log('Angkat capster '+r.nama);save('Masuk database kompetensi');render()};
+const oRest=rest;rest=function(){return canBook()?oRest():deny()};
+const oVw=vw;vw=function(k,i){oVw(k,i);if(!can(k))document.querySelectorAll('#m input[type=checkbox]').forEach(e=>e.disabled=true)};
 const oRst=rst;rst=function(){U.role==='Super Admin'?oRst():deny()};
 
 /* Tahap 1: isi Playbook hanya bisa diubah Super Admin dan Administrator */
@@ -726,4 +734,5 @@ else if(b.hasAttribute('data-n')){const n=overdue().length;alert(n?n+' tugas mel
 const t=document.createElement('button');t.id='khb';t.textContent='⌂ Apps';t.onclick=()=>{history.replaceState(null,'','#home');show(true)};document.getElementById('top').prepend(t);
 const route=()=>show(['','#home'].includes(location.hash));addEventListener('hashchange',route);route();})();
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
