@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><style>html{background:#062118}html.muat body{visibility:hidden}html.kunci body>:not(#lg){visibility:hidden!important}html.kunci body{background:#062118}</style>
+<script>(()=>{const h=document.documentElement,ada=()=>{try{return !!sessionStorage.getItem('kareema_session')}catch(e){return false}};h.classList.add('muat');if(!ada())h.classList.add('kunci');
+addEventListener('DOMContentLoaded',()=>{const cek=()=>h.classList.toggle('kunci',!!document.getElementById('lg')||!ada());cek();h.classList.remove('muat');new MutationObserver(cek).observe(document.body,{childList:true})});
+setTimeout(()=>h.classList.remove('muat'),5000)})();</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kareema Barber Ecosystem Playbook · Edisi 2.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
