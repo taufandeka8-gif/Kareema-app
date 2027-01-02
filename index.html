@@ -683,6 +683,25 @@ function enter(x){U=x;sessionStorage.setItem(SK,x.nama);$('#lg')?.remove();let b
 window.addUser=()=>form('Tambah pengguna',[fT('nama','Nama'),fS('role','Peran',ROLES),fT('pin','PIN (minimal 6 karakter)')],{},async r=>{const u=users(),n=r.nama.trim();if(r.pin.length<6||u.some(a=>a.nama.toLowerCase()===n.toLowerCase()))return alert('PIN terlalu pendek atau nama sudah dipakai.');u.push({nama:n,role:r.role,h:await hash(n.toLowerCase()+':'+r.pin)});putU(u);log('Tambah pengguna '+n);save('Pengguna ditambahkan');render()});
 window.delUser=i=>{const u=users();if(u[i].nama===U.nama)return alert('Akun yang sedang dipakai tidak bisa dihapus.');if(confirm('Hapus pengguna '+u[i].nama+'?')){u.splice(i,1);putU(u);render()}};
 const s=users().find(a=>a.nama===sessionStorage.getItem(SK));s?enter(s):gate(!users().length);
+/* pintu masuk Tamu / Tim / Pemilik dan penyesuaian isi per peran */
+let PINTU='tim';
+const bersih=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function tamu(){const p=S.products||[];$('#lg').innerHTML=`<div><h2>Kareema Barber Ecosystem</h2><p>Selamat datang, Tamu.</p><div class="card"><b>Tentang Kareema</b><p>Satu platform untuk membangun, mengelola, dan mengembangkan bisnis barber.</p></div><div class="card"><b>Produk & Perlengkapan</b>${p.length?p.map(x=>`<p>${bersih(x.nama)} — Rp ${(+x.harga||0).toLocaleString('id-ID')}</p>`).join(''):'<p>Belum ada data produk.</p>'}</div><button class="p" id="kembali">Kembali ke halaman masuk</button></div>`;$('#kembali').onclick=()=>gate(!users().length)}
+function pintu(first){const box=document.querySelector('#lg>div'),lb=$('#lb');if(!box||!lb||box.querySelector('.pt'))return;
+if(first)PINTU='pemilik';
+const d=document.createElement('div');d.className='pt';d.innerHTML=[['tamu','Tamu'],['tim','Tim'],['pemilik','Pemilik']].map(([k,l])=>`<button data-p="${k}" class="${k===PINTU?'p':''}">${l}</button>`).join('');
+box.insertBefore(d,$('#ln'));
+d.onclick=e=>{const k=e.target.dataset.p;if(!k)return;if(k==='tamu')return tamu();if(first&&k==='tim')return toast('Akun tim dibuat oleh Pemilik setelah masuk');PINTU=k;d.querySelectorAll('button').forEach(b=>b.className=b.dataset.p===k?'p':'')};
+const asli=lb.onclick;lb.onclick=()=>{const n=$('#ln').value.trim().toLowerCase(),u=users().find(x=>x.nama.toLowerCase()===n);
+if(!first&&u&&(u.role==='Super Admin')!==(PINTU==='pemilik'))return gate(false,PINTU==='pemilik'?'Akun ini akun Tim. Pilih tab Tim.':'Akun ini akun Pemilik. Pilih tab Pemilik.');return asli()}}
+const gateAsli=gate;gate=function(first,msg){gateAsli(first,msg);pintu(first)};
+function sesuaikan(){if(!U)return;const boleh=(...k)=>k.some(see),set=(e,v)=>{if(e.hidden===v)e.hidden=!v};
+document.querySelectorAll('#kh [data-v]').forEach(b=>{const v=b.dataset.v;if(!v)return;set(b,v==='dash'&&b.matches('.c')?boleh('ops','pos','fin','cust','consult','analytics'):v==='learn'?boleh('learn','lms'):boleh(v))});
+const h=document.querySelector('#kh h2');if(h){const t='Assalamu’alaikum, '+U.nama;if(h.textContent!==t){h.textContent=t;h.nextElementSibling.textContent='Anda masuk sebagai '+(U.role==='Super Admin'?'Pemilik (Super Admin)':'Tim · '+U.role)}}
+document.querySelectorAll('.sptile').forEach(b=>{const k=((b.getAttribute('onclick')||'').match(/go\('([^']*)'\)/)||[])[1];if(k)set(b,see(k))});
+document.querySelectorAll('.spstat').forEach((b,n)=>set(b,see(['fin','pos','partners','products'][n%4])))}
+new MutationObserver(sesuaikan).observe(document.body,{childList:true,subtree:true});
+if($('#lg'))pintu(!users().length);sesuaikan();
 })();
 </script>
 <nav id="knav" aria-label="Menu utama"><button data-v="dash"><b>🏠</b>Beranda</button><button data-v="toc"><b>🗂️</b>Daftar Isi</button><button data-v="sop"><b>✂️</b>SOP</button><button data-v="learn"><b>🎓</b>Belajar</button><button data-v=""><b>☰</b>Menu</button></nav>
@@ -795,7 +814,8 @@ const h=document.querySelector('#lg h2');if(h){const t=h.textContent.replace('ك
 const asal=document.querySelector('#kh img.lg');
 const bungkus=i=>{const s=document.createElement('span');s.className='k3d';i.replaceWith(s);s.append(i)};
 if(asal&&!asal.closest('.k3d'))bungkus(asal);
-const g=document.querySelector('#lg>div');if(g&&!g.querySelector('.k3d')){const s=document.createElement('span');s.className='k3d';const i=new Image();i.src='icon-192.png';i.alt='Logo Kareema';s.append(i);g.prepend(s)}}
+}
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;teks()})}).observe(document.body,{childList:true,subtree:true,characterData:true});teks();
 })();</script>
+<style>[hidden]{display:none!important}.pt{display:flex;gap:8px}.pt button{flex:1}#lg{overflow:auto}#lg>div{margin:auto}</style>
 </body></html>
