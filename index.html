@@ -686,22 +686,36 @@ const s=users().find(a=>a.nama===sessionStorage.getItem(SK));s?enter(s):gate(!us
 /* pintu masuk Tamu / Tim / Pemilik dan penyesuaian isi per peran */
 let PINTU='tim';
 const bersih=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-function tamu(){const p=S.products||[];$('#lg').innerHTML=`<div><h2>Kareema Barber Ecosystem</h2><p>Selamat datang, Tamu.</p><div class="card"><b>Tentang Kareema</b><p>Satu platform untuk membangun, mengelola, dan mengembangkan bisnis barber.</p></div><div class="card"><b>Produk & Perlengkapan</b>${p.length?p.map(x=>`<p>${bersih(x.nama)} — Rp ${(+x.harga||0).toLocaleString('id-ID')}</p>`).join(''):'<p>Belum ada data produk.</p>'}</div><button class="p" id="kembali">Kembali ke halaman masuk</button></div>`;$('#kembali').onclick=()=>gate(!users().length)}
+function tamu(){const p=S.products||[];$('#lg').innerHTML=`<div><h2>Kareema Barber Ecosystem</h2><p>Selamat datang, Tamu.</p><div class="card"><b>Tentang Kareema</b><p>Satu platform untuk membangun, mengelola, dan mengembangkan bisnis barber.</p></div><div class="card"><b>Mitra Kami</b>${(S.partners||[]).filter(x=>x.status==='Aktif').map(x=>`<p>${bersih(x.nama)}</p>`).join('')||'<p>Belum ada data.</p>'}</div><div class="card"><b>Produk & Perlengkapan</b>${p.length?p.map(x=>`<p>${bersih(x.nama)} — Rp ${(+x.harga||0).toLocaleString('id-ID')}</p>`).join(''):'<p>Belum ada data produk.</p>'}</div><button class="p" id="kembali">Kembali ke halaman masuk</button></div>`;$('#kembali').onclick=()=>gate(!users().length)}
 function pintu(first){const box=document.querySelector('#lg>div'),lb=$('#lb');if(!box||!lb||box.querySelector('.pt'))return;
 if(first)PINTU='pemilik';
 const d=document.createElement('div');d.className='pt';d.innerHTML=[['tamu','Tamu'],['tim','Tim'],['pemilik','Pemilik']].map(([k,l])=>`<button data-p="${k}" class="${k===PINTU?'p':''}">${l}</button>`).join('');
-box.insertBefore(d,$('#ln'));
+box.insertBefore(d,$('#ln'));$('#ln').placeholder='Nama pengguna (mis. kasir.budi)';
 d.onclick=e=>{const k=e.target.dataset.p;if(!k)return;if(k==='tamu')return tamu();if(first&&k==='tim')return toast('Akun tim dibuat oleh Pemilik setelah masuk');PINTU=k;d.querySelectorAll('button').forEach(b=>b.className=b.dataset.p===k?'p':'')};
 const asli=lb.onclick;lb.onclick=()=>{const n=$('#ln').value.trim().toLowerCase(),u=users().find(x=>x.nama.toLowerCase()===n);
 if(!first&&u&&(u.role==='Super Admin')!==(PINTU==='pemilik'))return gate(false,PINTU==='pemilik'?'Akun ini akun Tim. Pilih tab Tim.':'Akun ini akun Pemilik. Pilih tab Pemilik.');return asli()}}
 const gateAsli=gate;gate=function(first,msg){gateAsli(first,msg);pintu(first)};
 function sesuaikan(){if(!U)return;const boleh=(...k)=>k.some(see),set=(e,v)=>{if(e.hidden===v)e.hidden=!v};
 document.querySelectorAll('#kh [data-v]').forEach(b=>{const v=b.dataset.v;if(!v)return;set(b,v==='dash'&&b.matches('.c')?boleh('ops','pos','fin','cust','consult','analytics'):v==='learn'?boleh('learn','lms'):boleh(v))});
-const h=document.querySelector('#kh h2');if(h){const t='Assalamu’alaikum, '+U.nama;if(h.textContent!==t){h.textContent=t;h.nextElementSibling.textContent='Anda masuk sebagai '+(U.role==='Super Admin'?'Pemilik (Super Admin)':'Tim · '+U.role)}}
+const h=document.querySelector('#kh h2');if(h){const t='Assalamu’alaikum, '+U.nama;if(h.textContent!==t){h.textContent=t;h.nextElementSibling.textContent='Anda masuk sebagai '+(U.role==='Super Admin'?'Pemilik (Super Admin)':'Tim · '+({Cashier:'Kasir',Manager:'Koordinator'}[U.role]||U.role))}}
 document.querySelectorAll('.sptile').forEach(b=>{const k=((b.getAttribute('onclick')||'').match(/go\('([^']*)'\)/)||[])[1];if(k)set(b,see(k))});
 document.querySelectorAll('.spstat').forEach((b,n)=>set(b,see(['fin','pos','partners','products'][n%4])))}
 new MutationObserver(sesuaikan).observe(document.body,{childList:true,subtree:true});
 if($('#lg'))pintu(!users().length);sesuaikan();
+/* peran tim, aturan akun seragam, dan halaman mitra */
+const NAMA={Cashier:'Kasir',Capster:'Capster',Manager:'Koordinator'};
+window.addUser=()=>{form('Tambah akun',[fT('nama','Nama depan (3–15 huruf/angka)'),fS('role','Peran',['Cashier','Capster','Manager',...ROLES.filter(r=>!NAMA[r])]),fT('pin','PIN (tepat 6 angka)')],{},async r=>{
+const dasar=r.nama.trim().toLowerCase(),n=(NAMA[r.role]||r.role).toLowerCase().replace(/ /g,'')+'.'+dasar,u=users();
+if(!/^[a-z0-9]{3,15}$/.test(dasar)||!/^\d{6}$/.test(r.pin))return alert('Gagal: nama 3–15 huruf/angka tanpa spasi, PIN tepat 6 angka.');
+if(u.some(a=>a.nama.toLowerCase()===n))return alert('Gagal: akun '+n+' sudah ada.');
+u.push({nama:n,role:r.role,h:await hash(n+':'+r.pin)});putU(u);log('Tambah pengguna '+n);save('Akun dibuat: '+n);render();alert('Nama pengguna untuk masuk: '+n)});
+document.querySelectorAll('#m [name=role] option').forEach(o=>{const v=o.value||o.textContent;o.value=v;o.textContent=NAMA[v]||v})};
+const pm=M.partners;if(!pm.f.some(f=>JSON.stringify(f).includes('tautan')))pm.f.splice(pm.f.length-1,0,fT('tautan','Halaman mitra (mis. mitra-riyadh.html)'));
+if(!(S.set=S.set||{}).riyadh){if(!S.partners.some(x=>/riyadh/i.test(x.nama)))S.partners.push({nama:'Riyadh Barbershop',tipe:'Barbershop',status:'Aktif',tautan:'mitra-riyadh.html'});S.set.riyadh=1;save()}
+const aman=t=>/^(mitra-[\w.-]+\.html|https:\/\/[^\s"'<>]+)$/.test(t||'');
+function halamanMitra(){if(!U||view!=='partners'||document.querySelector('#hm'))return;const L=S.partners.filter(x=>aman(x.tautan));if(!L.length)return;
+const d=document.createElement('div');d.id='hm';d.className='card';d.innerHTML='<h3>Halaman Mitra</h3>'+L.map(x=>`<p><a href="${bersih(x.tautan)}"><button class="p">Buka ${bersih(x.nama)}</button></a></p>`).join('');$('#v').prepend(d)}
+new MutationObserver(halamanMitra).observe(document.body,{childList:true,subtree:true});halamanMitra();
 })();
 </script>
 <nav id="knav" aria-label="Menu utama"><button data-v="dash"><b>🏠</b>Beranda</button><button data-v="toc"><b>🗂️</b>Daftar Isi</button><button data-v="sop"><b>✂️</b>SOP</button><button data-v="learn"><b>🎓</b>Belajar</button><button data-v=""><b>☰</b>Menu</button></nav>
