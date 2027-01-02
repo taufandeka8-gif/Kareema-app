@@ -1,4 +1,4 @@
-const C='kareema-sw-2';
+const C='kareema-sw-3';
 const ASET=['manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
 /* halaman hanya disimpan bila isinya utuh sampai </html> */
 async function simpanHalaman(res){const t=await res.text();if(!res.ok||!t.trimEnd().endsWith('</html>'))throw new Error('tidak lengkap');
