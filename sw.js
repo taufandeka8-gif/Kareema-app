@@ -1,8 +1,11 @@
-const C='kareema-sw-1';
-const ASET=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASET)).then(()=>self.skipWaiting())));
+const C='kareema-sw-2';
+const ASET=['manifest.json','icon-192.png','icon-512.png','icon-maskable.png'];
+/* halaman hanya disimpan bila isinya utuh sampai </html> */
+async function simpanHalaman(res){const t=await res.text();if(!res.ok||!t.trimEnd().endsWith('</html>'))throw new Error('tidak lengkap');
+const c=await caches.open(C);await c.put('index.html',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}
+self.addEventListener('install',e=>e.waitUntil((async()=>{await simpanHalaman(await fetch('index.html',{cache:'reload'}));await(await caches.open(C)).addAll(ASET);await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kareema-sw-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-/* jaringan dulu agar pembaruan langsung masuk; cache dipakai saat offline */
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const salin=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,salin)))}return res})
-.catch(async()=>(await caches.match(r,{ignoreSearch:true}))||(r.mode==='navigate'&&await caches.match('index.html'))||Response.error()))});
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+const utama=r.mode==='navigate'&&(u.pathname.endsWith('/')||u.pathname.endsWith('/index.html'));
+e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const s=res.clone();e.waitUntil((utama?simpanHalaman(s):caches.open(C).then(c=>c.put(r,s))).catch(()=>{}))}return res})
+.catch(async()=>(utama&&await caches.match('index.html'))||(await caches.match(r,{ignoreSearch:true}))||Response.error()))});
